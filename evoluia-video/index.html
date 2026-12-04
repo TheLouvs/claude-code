@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Syne"; font-weight: 500; src: url("assets/fonts/syne-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Syne"; font-weight: 700; src: url("assets/fonts/syne-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Syne"; font-weight: 800; src: url("assets/fonts/syne-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+
+      :root {
+        --ink: #0b1020;
+        --paper: #ffffff;
+        --paper-line: #e3e7ef;
+        --red: #e5484d;
+        --teal: #5eead4;
+        --night: #070b18;
+        --font-display: "Syne", sans-serif;
+        --font-text: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--night); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-text); }
+      .layer { position: absolute; inset: 0; }
+
+      /* ---------- Ciel ---------- */
+      #sky-day { background: linear-gradient(180deg, #5f9be0 0%, #b5d4f4 55%, #eef4fa 100%); }
+      #sky-dusk { background: linear-gradient(180deg, #2b3a74 0%, #b9667d 58%, #f1ae86 100%); opacity: 0; }
+      #sky-night { background: linear-gradient(180deg, #070b18 0%, #13204a 100%); opacity: 0; }
+      .star { position: absolute; border-radius: 50%; background: #fff; }
+
+      /* ---------- Monde (la caméra = translation de ce calque) ---------- */
+      #world { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .desk-top { position: absolute; left: 140px; top: 1150px; width: 800px; height: 28px; border-radius: 6px;
+        background: linear-gradient(180deg, #4a5578 0%, #2a3350 100%); box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+      .desk-leg { position: absolute; top: 1176px; width: 26px; height: 330px; background: #252d47; }
+      .laptop { position: absolute; left: 640px; top: 1132px; width: 210px; height: 18px; border-radius: 4px 4px 0 0; background: #8d97b3; }
+      .mug { position: absolute; left: 585px; top: 1100px; width: 38px; height: 50px; border-radius: 0 0 8px 8px; background: #d9dde8; }
+      .plant { position: absolute; left: 190px; top: 1068px; width: 70px; height: 82px; }
+      .plant .pot { position: absolute; bottom: 0; left: 12px; width: 46px; height: 40px; background: #c47a5a; border-radius: 0 0 8px 8px; }
+      .plant .leaf { position: absolute; bottom: 34px; width: 34px; height: 54px; background: #3f8f6b; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; }
+
+      #wallclock { position: absolute; left: 740px; top: 700px; width: 190px; height: 190px; border-radius: 50%;
+        background: #f7f8fb; border: 10px solid #2a3350; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+      #wallclock .hand { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; border-radius: 4px; background: var(--ink); }
+      #hand-h { width: 10px; height: 46px; margin-left: -5px; }
+      #hand-m { width: 6px; height: 68px; margin-left: -3px; }
+      #wallclock .pin { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--red); }
+      #clock-label { position: absolute; left: 765px; top: 905px; width: 140px; text-align: center; border-radius: 12px; background: rgba(11,16,32,.78);
+        font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 52px; color: #fff; }
+
+      /* Tour de feuilles */
+      #tower { position: absolute; left: 320px; bottom: 770px; width: 200px; height: 0;
+        background: repeating-linear-gradient(0deg, var(--paper) 0 7px, var(--paper-line) 7px 9px);
+        box-shadow: inset -18px 0 24px rgba(20,30,60,.12), 0 0 40px rgba(255,255,255,.08); }
+      #tower-line { position: absolute; right: -16px; bottom: 0; width: 8px; height: 100%; border-radius: 4px; background: var(--red); }
+      #delay-count { opacity: 0; position: absolute; left: 236px; top: -20px; white-space: nowrap; font-family: var(--font-display);
+        font-weight: 800; font-size: 78px; line-height: 1; color: var(--red); text-shadow: 0 4px 20px rgba(0,0,0,.35); }
+      .tick { position: absolute; left: 150px; width: 170px; height: 0; }
+      .tick .bar { position: absolute; right: 0; top: -2px; width: 44px; height: 4px; background: rgba(255,255,255,.75); }
+      .tick .lab { position: absolute; right: 56px; top: -22px; font-family: var(--font-text); font-weight: 600; font-size: 34px; color: rgba(255,255,255,.85); white-space: nowrap; }
+
+      .cloud { position: absolute; border-radius: 50%; background: #c9d4ec; filter: blur(14px); }
+
+      /* Avions */
+      .plane { position: absolute; width: 170px; height: 104px; }
+      #plane-fly, #plane-catch { left: 0; top: 0; }
+      #plane-tower { left: 15px; top: -112px; }
+
+      /* ---------- Téléphone (scène 1) ---------- */
+      #phone { position: absolute; left: 300px; top: 600px; width: 480px; height: 700px; border-radius: 56px;
+        background: #11162a; padding: 18px; box-shadow: 0 30px 80px rgba(10,20,50,.35); }
+      #phone .screen { width: 100%; height: 100%; border-radius: 42px; background: #f4f6fb; padding: 60px 26px 26px; }
+      #form-card { background: var(--paper); border-radius: 22px; padding: 26px 22px; box-shadow: 0 6px 20px rgba(20,30,60,.1); }
+      #form-card h3 { font-family: var(--font-display); font-weight: 700; font-size: 34px; color: var(--ink); margin-bottom: 18px; }
+      .field { height: 62px; border-radius: 12px; background: #eef1f7; margin-bottom: 12px; padding: 0 16px;
+        font-size: 28px; line-height: 62px; color: #4b5470; }
+      #send-btn { margin-top: 10px; height: 64px; border-radius: 16px; background: var(--ink); color: #fff; text-align: center;
+        line-height: 64px; font-weight: 600; font-size: 30px; }
+
+      /* ---------- Rembobinage ---------- */
+      #rewind { opacity: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 9px); }
+      #rewind-label { position: absolute; left: 100px; top: 300px; padding: 10px 28px; border-radius: 20px; background: rgba(11,16,32,.78); font-family: var(--font-display); font-weight: 800; font-size: 96px; color: #fff;
+        text-shadow: 0 4px 24px rgba(0,0,0,.4); }
+
+      /* ---------- EvoluIA ---------- */
+      #beam { position: absolute; left: 470px; top: 0; width: 140px; height: 0; opacity: 0;
+        background: linear-gradient(180deg, rgba(94,234,212,0) 0%, rgba(94,234,212,.55) 70%, rgba(94,234,212,.9) 100%);
+        filter: blur(4px); }
+      #lead-card { position: absolute; left: 190px; top: 670px; width: 700px; height: 190px; border-radius: 28px; background: var(--paper);
+        border-left: 16px solid var(--teal); padding: 30px 36px; box-shadow: 0 24px 60px rgba(10,20,50,.3); opacity: 0; }
+      #lead-card .pill { display: inline-block; padding: 6px 18px; border-radius: 999px; background: var(--teal); color: var(--ink);
+        font-family: var(--font-display); font-weight: 800; font-size: 28px; }
+      #lead-card .l1 { margin-top: 16px; font-family: var(--font-display); font-weight: 700; font-size: 40px; color: var(--ink); }
+      #lead-card .l2 { margin-top: 8px; font-size: 28px; color: #4b5470; }
+
+      #agenda { position: absolute; left: 110px; top: 950px; width: 860px; opacity: 0; }
+      #agenda .head, #agenda .row { display: grid; grid-template-columns: 120px repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+      #agenda .head div { font-family: var(--font-display); font-weight: 700; font-size: 30px; color: var(--ink); text-align: center; }
+      #agenda .row .t { font-weight: 600; font-size: 28px; color: var(--ink); line-height: 92px; }
+      #agenda .cell { height: 92px; border-radius: 16px; background: rgba(255,255,255,.65); border: 2px solid rgba(11,16,32,.08); }
+      #slot { position: relative; overflow: hidden; }
+      #slot-fill { position: absolute; inset: 0; background: var(--teal); opacity: 0; padding: 12px 14px;
+        font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 1.1; color: var(--ink); }
+
+      /* ---------- Fin ---------- */
+      #endbg { background: radial-gradient(120% 80% at 50% 45%, #13204a 0%, #070b18 70%); opacity: 0; }
+      #wordmark { position: absolute; left: 0; top: 820px; width: 1080px; text-align: center; opacity: 0; }
+      #wordmark .name { font-family: var(--font-display); font-weight: 800; font-size: 146px; letter-spacing: -0.04em; color: #fff; }
+      #wordmark .name span { color: var(--teal); }
+      #wordmark .tag { margin-top: 10px; font-size: 34px; font-weight: 600; color: rgba(255,255,255,.75); }
+      #end-sheet { position: absolute; left: 470px; top: 1180px; width: 140px; height: 12px; border-radius: 3px; background: #fff; opacity: 0;
+        box-shadow: 0 0 30px rgba(94,234,212,.6); }
+
+      /* ---------- Textes (zone haute, hors interface Reels) ---------- */
+      .cap { position: absolute; left: 100px; top: 300px; width: 880px; }
+      .cap .kicker { font-family: var(--font-text); font-weight: 600; font-size: 38px; margin-bottom: 14px; letter-spacing: .01em; }
+      .cap .head { font-family: var(--font-display); font-weight: 700; font-size: 76px; line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+      .cap .meth { margin-top: 18px; font-size: 28px; color: rgba(255,255,255,.72); }
+      .cap .sub { margin-top: 22px; font-family: var(--font-text); font-weight: 600; font-size: 40px; line-height: 1.2; }
+      .cap .w { display: inline-block; white-space: pre; }
+      .dark { color: var(--ink); }
+      .light { color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+      .red { color: var(--red); }
+      .teal { color: var(--teal); }
+
+            #sample-badge { position: absolute; right: 40px; top: 190px; padding: 8px 18px; border-radius: 10px; border: 3px solid var(--red);
+        background: rgba(7,11,24,.7); color: #fff; font-weight: 600; font-size: 28px; letter-spacing: .03em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26" data-width="1080" data-height="1920" data-fps="30">
+      <!-- Ciel -->
+      <div id="sky-day" class="layer clip" data-start="0" data-duration="26"></div>
+      <div id="sky-dusk" class="layer clip" data-start="0" data-duration="26"></div>
+      <div id="sky-night" class="layer clip" data-start="0" data-duration="26"></div>
+
+      <!-- Monde : bureau, horloge, tour, nuages -->
+      <div id="world" class="clip" data-start="0" data-duration="26">
+        <div id="desk">
+          <div class="desk-leg" style="left: 190px"></div>
+          <div class="desk-leg" style="left: 864px"></div>
+          <div class="desk-top"></div>
+          <div class="laptop"></div>
+          <div class="mug"></div>
+          <div class="plant"><div class="leaf" style="left: 2px; transform: rotate(-25deg)"></div><div class="leaf" style="left: 34px; transform: rotate(20deg)"></div><div class="pot"></div></div>
+          <div id="wallclock"><div id="hand-h" class="hand"></div><div id="hand-m" class="hand"></div><div class="pin"></div></div>
+          <div id="clock-label">14:37</div>
+        </div>
+        <div id="ticks"></div>
+        <div id="tower">
+          <div id="tower-line"></div>
+          <div id="delay-count">0 h</div>
+          <svg id="plane-tower" class="plane" viewBox="0 0 170 104"><use href="#plane-shape" /></svg>
+        </div>
+        <div id="clouds"></div>
+      </div>
+
+      <!-- Scène 1 : téléphone -->
+      <div id="phone" class="clip" data-start="0" data-duration="4">
+        <div class="screen">
+          <div id="form-card">
+            <h3>Demande d'estimation</h3>
+            <div class="field">Camille D.</div>
+            <div class="field">06 •• •• •• ••</div>
+            <div class="field">Vendre un T3</div>
+            <div id="send-btn">Envoyer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Avions en écran -->
+      <svg id="plane-fly" class="plane clip" data-start="0" data-duration="4.2" viewBox="0 0 170 104"><use href="#plane-shape" /></svg>
+
+      <!-- Rembobinage -->
+      <div id="rewind" class="layer clip" data-start="16.8" data-duration="2.2"><div id="rewind-label">◀◀ 14:37</div></div>
+
+      <!-- EvoluIA -->
+      <div id="beam" class="clip" data-start="18" data-duration="4.5"></div>
+      <svg id="plane-catch" class="plane clip" data-start="18" data-duration="2.5" viewBox="0 0 170 104"><use href="#plane-shape" /></svg>
+      <div id="agenda" class="clip" data-start="19" data-duration="4.5">
+        <div class="head"><div></div><div>Lun</div><div>Mar</div><div>Mer</div></div>
+        <div class="row"><div class="t">09:00</div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
+        <div class="row"><div class="t">10:00</div><div class="cell"></div><div id="slot" class="cell"><div id="slot-fill">RDV<br />Lead A</div></div><div class="cell"></div></div>
+      </div>
+      <div id="lead-card" class="clip" data-start="18.8" data-duration="3.4">
+        <div class="pill">LEAD A</div>
+        <div class="l1">Vendre un T3 · sous 3 mois</div>
+      </div>
+
+      <!-- Fin -->
+      <div id="endbg" class="layer clip" data-start="22" data-duration="4"></div>
+      <div id="end-sheet" class="clip" data-start="22" data-duration="4"></div>
+      <div id="wordmark" class="clip" data-start="22" data-duration="4">
+        <div class="name">Evolu<span>IA</span></div>
+        <div class="tag">Infrastructure de performance commerciale</div>
+      </div>
+
+      <!-- Textes -->
+      <div id="cap1" class="cap clip" data-start="0" data-duration="3.1"><div class="head dark" data-split>14:37. Une demande part.</div></div>
+      <div id="cap2" class="cap clip" data-start="3.1" data-duration="4"><div class="head dark" data-split>Personne ne la voit.</div></div>
+      <div id="cap3" class="cap clip" data-start="7.1" data-duration="7">
+        <div class="kicker light" id="cap3-kicker"></div>
+        <div class="head light" id="cap3-head"></div>
+        <div class="sub red" id="cap3-sub"></div>
+        <div class="meth" id="method"></div>
+      </div>
+      <div id="cap4" class="cap clip" data-start="14.1" data-duration="3"><div class="head light" data-split>Pendant ce temps, le prospect a appelé ailleurs.</div></div>
+      <div id="cap5" class="cap clip" data-start="18.6" data-duration="4">
+        <div class="head dark" data-split>Avec EvoluIA&nbsp;: rappel en 1&nbsp;min.</div>
+        <div class="sub dark">Objectif&nbsp;: rendez-vous calé en 4&nbsp;min.</div>
+      </div>
+      <div id="cap6" class="cap clip" data-start="22.4" data-duration="3.6"><div class="head light" data-split>Aucune demande ne reste en l'air.</div></div>
+
+            <div id="sample-badge" class="clip" data-start="0" data-duration="26">CHIFFRES D'EXEMPLE · À REMPLACER</div>
+
+      <!-- Forme de l'avion en papier (réutilisée) -->
+      <svg width="0" height="0" style="position: absolute">
+        <defs>
+          <g id="plane-shape">
+            <polygon points="0,52 170,0 70,66" fill="#ffffff" />
+            <polygon points="70,66 170,0 92,104" fill="#dfe4ee" />
+            <polygon points="0,52 70,66 60,80" fill="#c3cad9" />
+            <polyline points="0,52 170,0 92,104 70,66 0,52" fill="none" stroke="#9aa4ba" stroke-width="2" stroke-linejoin="round" />
+          </g>
+        </defs>
+      </svg>
+    </div>
+
+    <script>
+      /* =====================================================================
+         DONNÉES — seul endroit à modifier. Aucun chiffre n'est inventé ailleurs.
+         Remplace par TES résultats et passe exemple à false.
+         ===================================================================== */
+      const DATA = {
+        exemple: true,              // true = affiche le bandeau « CHIFFRES D'EXEMPLE »
+        agencesTestees: 52,         // N
+        medianeHeures: 26,          // X ; mets null si plus de la moitié n'a jamais rappelé
+        jamaisRappelees: 18,        // agences sans aucun rappel à la fin du test
+        dureeTestHeures: 72,        // durée d'observation (utilisée si medianeHeures est null)
+        methode: "Test EvoluIA, nov. 2026 · 52 agences · une demande de contact par agence",
+      };
+
+      /* ---------------------------- Table de temps ---------------------------- */
+      const T = {
+        send: 1.0, fold: 1.4, pan: [2.6, 3.9], land: 4.15,
+        night: [3.8, 6.9], climb: [7.4, 13.6], fall: [14.2, 16.6],
+        rewind: [16.9, 18.4], catch: [18.5, 19.3], card: [19.3, 19.9], slot: [20.8, 21.4],
+        end: [22.2, 22.8], wordmark: 23.4,
+      };
+
+      /* --------------------------- Valeurs dérivées --------------------------- */
+      const fr = (n) => String(n).replace(".", ",");
+      const medianKnown = DATA.medianeHeures !== null && DATA.medianeHeures !== undefined;
+      const topHours = medianKnown ? DATA.medianeHeures : DATA.dureeTestHeures;
+      const H = 1700; // hauteur de la tour en px au sommet
+      const camTop = H - 300;
+      const cap3 = {
+        kicker: `${DATA.agencesTestees} agences testées`,
+        head: medianKnown ? `Délai médian de rappel\u00a0: ${fr(DATA.medianeHeures)}\u00a0h.` : `Plus de la moitié n'ont jamais rappelé.`,
+        sub: medianKnown
+          ? `${DATA.jamaisRappelees} n'ont jamais rappelé.`
+          : `${DATA.jamaisRappelees} sur ${DATA.agencesTestees}, après ${DATA.dureeTestHeures}\u00a0h d'attente.`,
+      };
+      document.getElementById("cap3-kicker").textContent = cap3.kicker;
+      document.getElementById("cap3-head").textContent = cap3.head;
+      document.getElementById("cap3-head").setAttribute("data-split", "");
+      document.getElementById("cap3-sub").textContent = cap3.sub;
+      document.getElementById("method").textContent = DATA.methode;
+      if (!DATA.exemple) document.getElementById("sample-badge").style.display = "none";
+
+      // Graduations calées sur les données
+      const steps = [1, 2, 3, 6, 12, 24, 48];
+      const step = steps.find((s) => topHours / s <= 5) || 48;
+      const ticksEl = document.getElementById("ticks");
+      const tickData = [];
+      for (let h = step; h < topHours - step * 0.35; h += step) {
+        const y = 1150 - (h / topHours) * H;
+        const d = document.createElement("div");
+        d.className = "tick";
+        d.style.top = y + "px";
+        d.innerHTML = `<div class="lab">${h} h</div><div class="bar"></div>`;
+        ticksEl.appendChild(d);
+        tickData.push({ el: d, t: T.climb[0] + (h / topHours) * (T.climb[1] - T.climb[0]) });
+      }
+
+      // Étoiles et nuages : pseudo-aléatoire avec graine (déterministe)
+      let seed = 20261204;
+      const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+      const night = document.getElementById("sky-night");
+      for (let i = 0; i < 70; i++) {
+        const s = document.createElement("div");
+        const r = 1.5 + rnd() * 2.5;
+        s.className = "star";
+        Object.assign(s.style, { left: rnd() * 1080 + "px", top: rnd() * 1300 + "px", width: r + "px", height: r + "px", opacity: 0.35 + rnd() * 0.6 });
+        night.appendChild(s);
+      }
+      const clouds = document.getElementById("clouds");
+      [[-60, 420, 420, 110], [300, 380, 520, 130], [700, 440, 460, 120], [80, 230, 360, 90], [560, 250, 420, 100],
+       [-40, -320, 480, 120], [420, -360, 560, 140], [760, -300, 400, 110]].forEach(([x, y, w, h]) => {
+        const c = document.createElement("div");
+        c.className = "cloud";
+        Object.assign(c.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", opacity: 0.55 + rnd() * 0.3 });
+        clouds.appendChild(c);
+      });
+
+      // Découpage mot par mot
+      document.querySelectorAll("[data-split]").forEach((el) => {
+        el.innerHTML = el.textContent.split(" ").map((w, i, a) => `<span class="w">${w}${i < a.length - 1 ? " " : ""}</span>`).join("");
+      });
+
+      /* ------------------------------ Timeline ------------------------------ */
+      const tl = gsap.timeline({ paused: true });
+      const pad = (n) => String(n).padStart(2, "0");
+      const fmtClock = (min) => `${pad(Math.floor(min / 60) % 24)}:${pad(Math.floor(min % 60))}`;
+      const START_MIN = 14 * 60 + 37;
+
+      // Compteurs pilotés par des proxys interpolés par la timeline
+      const clock = { min: START_MIN };
+      const delay = { h: 0 };
+      const clockLabel = document.getElementById("clock-label");
+      const delayLabel = document.getElementById("delay-count");
+      const drawClock = () => {
+        clockLabel.textContent = fmtClock(clock.min);
+        const m = clock.min - START_MIN;
+        gsap.set("#hand-m", { rotation: 222 + m * 6 });
+        gsap.set("#hand-h", { rotation: 78.5 + m * 0.5 });
+      };
+      const drawDelay = () => {
+        const v = Math.round(delay.h);
+        delayLabel.textContent = !medianKnown && delay.h >= topHours - 0.01 ? `${topHours} h et rien` : `${v} h`;
+      };
+      drawClock();
+      drawDelay();
+
+      // Position initiale
+      gsap.set("#world", { y: 1300 });
+      gsap.set("#plane-fly", { x: 455, y: 840, scale: 0.3, opacity: 0, rotation: -15 });
+      gsap.set("#plane-tower", { opacity: 0 });
+      gsap.set("#plane-catch", { x: 455, y: 1500, opacity: 0, rotation: -60 });
+      gsap.set("#lead-card", { scale: 0.3, transformOrigin: "50% 50%" });
+
+      // Apparition des textes
+      const showCap = (id, t, out) => {
+        const box = document.getElementById(id);
+        const words = box.querySelectorAll(".w");
+        const extras = box.querySelectorAll(".kicker, .sub, .meth");
+        if (words.length) tl.fromTo(words, { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.07, ease: "power3.out" }, t);
+        if (extras.length) tl.fromTo(extras, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, t + 0.5);
+        if (out) tl.to(box, { opacity: 0, duration: 0.25 }, out);
+      };
+      showCap("cap1", 0.15, 2.8);
+      showCap("cap2", 3.15, 6.8);
+      tl.to("#cap2 .head", { color: "#ffffff", duration: 1.2 }, 4.6);
+      showCap("cap3", 7.15, 13.85);
+      showCap("cap4", 14.15, 16.85);
+      showCap("cap5", 18.65, 22.2);
+      showCap("cap6", 22.45, null);
+
+      // Scène 1 : envoi, pliage, envol
+      tl.to("#send-btn", { scale: 0.92, duration: 0.12, yoyo: true, repeat: 1 }, T.send);
+      tl.to("#send-btn", { backgroundColor: "#5eead4", color: "#0b1020", duration: 0.1 }, T.send + 0.1);
+      tl.to("#form-card", { scaleY: 0.15, scaleX: 0.5, rotation: -12, y: -40, opacity: 0, duration: 0.35, ease: "power2.in" }, T.fold);
+      tl.to("#plane-fly", { opacity: 1, scale: 1, x: 455, y: 760, rotation: -18, duration: 0.3, ease: "back.out(2)" }, T.fold + 0.25);
+      tl.to("#plane-fly", { x: 640, y: 560, rotation: -28, duration: 0.6, ease: "power1.inOut" }, T.fold + 0.55);
+
+      // Panoramique vers le bureau (la caméra descend)
+      tl.to("#phone", { y: -1300, duration: T.pan[1] - T.pan[0], ease: "power2.inOut" }, T.pan[0]);
+      tl.to("#phone", { opacity: 0, duration: 0.35 }, T.pan[0] + 0.05);
+      tl.to("#world", { y: 0, duration: T.pan[1] - T.pan[0], ease: "power2.inOut" }, T.pan[0]);
+      tl.to("#plane-fly", { x: 335, y: 1046, rotation: 6, duration: T.land - T.pan[0] + 0.05, ease: "power2.inOut" }, T.pan[0] - 0.05);
+      tl.to("#plane-fly", { rotation: 0, duration: 0.15 }, T.land);
+      tl.set("#plane-fly", { opacity: 0 }, T.land + 0.05);
+      tl.set("#plane-tower", { opacity: 1 }, T.land + 0.05);
+
+      // Scène 2 : l'après-midi passe, personne ne répond
+      tl.to("#sky-dusk", { opacity: 1, duration: 1.6, ease: "none" }, T.night[0]);
+      tl.to("#sky-night", { opacity: 1, duration: 1.7, ease: "none" }, T.night[0] + 1.4);
+      tl.to(clock, { min: 22 * 60 + 5, duration: T.night[1] - T.night[0] + 0.3, ease: "power1.inOut", onUpdate: drawClock }, T.night[0] - 0.2);
+      tl.to(".desk-top", { background: "linear-gradient(180deg, #384262 0%, #1d243b 100%)", duration: 1.5 }, T.night[0] + 1.4);
+
+      // Scène 3 : la tour monte, la caméra suit
+      const climbDur = T.climb[1] - T.climb[0];
+      tl.to("#tower", { height: H, duration: climbDur, ease: "none" }, T.climb[0]);
+      tl.to("#world", { y: camTop, duration: climbDur, ease: "none" }, T.climb[0]);
+      tl.to(delay, { h: topHours, duration: climbDur, ease: "none", onUpdate: drawDelay }, T.climb[0]);
+      tl.to(clock, { min: 22 * 60 + 5 + 18 * 60, duration: climbDur, ease: "none", onUpdate: drawClock }, T.climb[0]);
+      tickData.forEach(({ el, t }) => tl.fromTo(el, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3 }, t - 0.1));
+      tl.to("#delay-count", { opacity: 1, duration: 0.3 }, T.climb[0]);
+      tl.to("#delay-count", { opacity: 0, duration: 0.3 }, T.rewind[1] - 0.3);
+
+      // Scène 4 : l'avion bascule et tombe en spirale
+      tl.to("#plane-tower", { rotation: -25, y: -20, duration: 0.35, ease: "power2.out" }, T.fall[0]);
+      tl.to("#plane-tower", {
+        keyframes: [
+          { x: 160, y: 250, rotation: 40, scale: 0.9, duration: 0.5 },
+          { x: -120, y: 560, rotation: 160, scale: 0.8, duration: 0.5 },
+          { x: 140, y: 900, rotation: 290, scale: 0.7, duration: 0.5 },
+          { x: -60, y: 1350, rotation: 430, scale: 0.6, duration: 0.55 },
+        ],
+        ease: "power1.in",
+      }, T.fall[0] + 0.35);
+      tl.set("#plane-tower", { opacity: 0 }, T.fall[1] + 0.1);
+
+      // Scène 5 : rembobinage puis EvoluIA attrape la demande
+      const rwDur = T.rewind[1] - T.rewind[0];
+      tl.to("#rewind", { opacity: 1, duration: 0.15 }, T.rewind[0]);
+      tl.to("#rewind", { opacity: 0, duration: 0.2 }, T.rewind[1] - 0.1);
+      tl.to("#tower", { height: 0, duration: rwDur, ease: "power2.in" }, T.rewind[0]);
+      tl.to("#world", { y: 0, duration: rwDur, ease: "power2.in" }, T.rewind[0]);
+      tl.to(delay, { h: 0, duration: rwDur, ease: "power2.in", onUpdate: drawDelay }, T.rewind[0]);
+      tl.to(clock, { min: START_MIN, duration: rwDur, ease: "power2.in", onUpdate: drawClock }, T.rewind[0]);
+      tl.to("#ticks", { opacity: 0, duration: 0.4 }, T.rewind[0]);
+      tl.to("#sky-night", { opacity: 0, duration: rwDur * 0.6, ease: "none" }, T.rewind[0] + 0.1);
+      tl.to("#sky-dusk", { opacity: 0, duration: rwDur * 0.5, ease: "none" }, T.rewind[0] + rwDur * 0.5);
+      tl.to("#desk, #tower", { opacity: 0, duration: 0.25 }, T.catch[0]);
+
+      tl.to("#beam", { opacity: 1, height: 860, duration: 0.45, ease: "power3.out" }, T.catch[0]);
+      tl.to("#plane-catch", { opacity: 1, x: 455, y: 1080, rotation: -70, duration: 0.25 }, T.catch[0]);
+      tl.to("#plane-catch", { y: 800, rotation: -90, duration: 0.5, ease: "power3.out" }, T.catch[0] + 0.25);
+      tl.to("#plane-catch", { rotation: 0, scale: 1.25, duration: 0.25 }, T.card[0] - 0.05);
+      tl.to("#plane-catch", { scaleY: 0.1, opacity: 0, duration: 0.2 }, T.card[0] + 0.2);
+      tl.to("#lead-card", { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, T.card[0] + 0.2);
+      tl.to("#beam", { opacity: 0, duration: 0.5 }, T.card[1]);
+      tl.fromTo("#agenda", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4 }, T.card[1] - 0.2);
+      tl.to("#lead-card", { x: 66, y: 390, scale: 0.28, opacity: 0, duration: 0.6, ease: "power2.in" }, T.slot[0]);
+      tl.to("#slot-fill", { opacity: 1, duration: 0.25 }, T.slot[1] - 0.25);
+      tl.fromTo("#slot", { scale: 1 }, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1 }, T.slot[1] - 0.2);
+
+      // Scène 6 : fin
+      tl.to("#agenda", { opacity: 0, duration: 0.4 }, T.end[0]);
+      tl.to("#endbg", { opacity: 1, duration: 0.6 }, T.end[0]);
+      tl.fromTo("#end-sheet", { opacity: 0, scaleX: 0.2 }, { opacity: 1, scaleX: 1, duration: 0.5 }, T.end[0] + 0.3);
+      tl.to("#end-sheet", { opacity: 0, y: 40, duration: 0.4 }, T.wordmark - 0.2);
+      tl.fromTo("#wordmark", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, T.wordmark);
+      tl.to({}, { duration: 0.01 }, 26 - 0.01); // borne la timeline à 26 s
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
